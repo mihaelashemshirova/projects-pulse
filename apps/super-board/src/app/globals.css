@@ -1,0 +1,120 @@
+@import "tailwindcss";
+
+:root { --violet: #6d4aff; }
+* { box-sizing: border-box; }
+html { background: #f8f8f7; }
+body { margin: 0; font-family: var(--font-inter), ui-sans-serif, system-ui; color: #1c1917; }
+h1, h2, h3 { font-family: var(--font-display), var(--font-inter), sans-serif; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { cursor: pointer; }
+::selection { background: #ddd6fe; color: #4c1d95; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-thumb { background: #d6d3d1; border-radius: 999px; }
+
+@keyframes enter { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+.page-enter { animation: enter .35s ease-out both; }
+.surface { border: 1px solid #e7e5e4; background: rgba(255,255,255,.9); border-radius: 1rem; box-shadow: 0 1px 2px rgba(28,25,23,.03); }
+.eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #a8a29e; }
+
+.architecture-space { perspective: 1200px; }
+.architecture-layer { transform: rotateX(1.5deg); transform-style: preserve-3d; }
+.architecture-node { transform: translateZ(0); }
+.architecture-node:hover { transform: translateY(-4px) translateZ(16px); }
+.brain-universe {
+  background: linear-gradient(145deg, #f8fbff 0%, #f5f8fc 42%, #faf8ff 100%);
+  box-shadow: inset 0 0 120px rgba(37,99,235,.055), 0 18px 50px rgba(15,23,42,.06);
+  perspective: 1200px;
+}
+.brain-viewport { perspective: 1200px; transform-style: preserve-3d; }
+.brain-grid {
+  background-image:
+    linear-gradient(rgba(37,99,235,.055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,.055) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(255,255,255,.1) 0, rgba(248,251,255,.92) 72%);
+  background-size: 30px 30px, 30px 30px, 100% 100%;
+  mask-image: radial-gradient(ellipse at center, black 28%, transparent 78%);
+}
+.brain-aurora {
+  background:
+    radial-gradient(circle at 50% 48%, rgba(34,211,238,.18), transparent 23%),
+    radial-gradient(circle at 72% 30%, rgba(59,130,246,.11), transparent 20%),
+    radial-gradient(circle at 24% 72%, rgba(139,92,246,.09), transparent 22%);
+  filter: blur(10px);
+}
+.brain-scene {
+  transform-style: preserve-3d;
+  transform-origin: 50% 50%;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1);
+}
+.brain-core {
+  box-shadow: 0 25px 70px rgba(37,99,235,.2), inset 0 0 35px rgba(34,211,238,.1);
+  transform: translateZ(110px);
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.brain-core:hover {
+  transform: translateZ(125px) scale(1.045);
+  box-shadow: 0 35px 90px rgba(37,99,235,.27), inset 0 0 40px rgba(34,211,238,.14);
+}
+.brain-core-icon { box-shadow: 0 12px 28px rgba(37,99,235,.32); }
+.brain-node {
+  --node-z: 20px;
+  --float-delay: 0s;
+  transform: translateZ(var(--node-z));
+  transform-style: preserve-3d;
+  box-shadow: 0 16px 42px rgba(15,23,42,.12), inset 0 1px 0 rgba(255,255,255,.8);
+  animation: brain-float 5.5s ease-in-out var(--float-delay) infinite;
+  transition: opacity .35s ease, filter .35s ease, border-color .25s ease, box-shadow .25s ease;
+}
+.brain-node:hover {
+  animation-play-state: paused;
+  transform: translateY(-7px) translateZ(calc(var(--node-z) + 28px)) scale(1.055);
+  box-shadow: 0 24px 58px rgba(37,99,235,.19), inset 0 1px 0 white;
+}
+.brain-node-selected {
+  animation-play-state: paused;
+  transform: translateY(-6px) translateZ(calc(var(--node-z) + 42px)) scale(1.06);
+  box-shadow: 0 26px 68px rgba(6,182,212,.23), inset 0 1px 0 white;
+}
+.brain-node-muted { opacity: .42; filter: saturate(.45) blur(.2px); }
+.brain-connection { stroke-dashoffset: 0; animation: brain-signal 8s linear infinite; transition: opacity .3s ease; }
+.brain-connection-muted { animation-duration: 14s; }
+.brain-orbit { transform: translateZ(70px) rotateX(68deg); box-shadow: 0 0 25px rgba(34,211,238,.1); }
+.brain-orbit-one { animation: brain-orbit 14s linear infinite; }
+.brain-orbit-two { animation: brain-orbit 22s linear reverse infinite; }
+.brain-scan {
+  z-index: 5;
+  background: linear-gradient(90deg, transparent, rgba(6,182,212,.55), transparent);
+  box-shadow: 0 0 20px rgba(6,182,212,.2);
+  animation: brain-scan 7s ease-in-out infinite;
+}
+@keyframes brain-float {
+  0%, 100% { transform: translateY(0) translateZ(var(--node-z)); }
+  50% { transform: translateY(-8px) translateZ(calc(var(--node-z) + 7px)); }
+}
+@keyframes brain-signal { to { stroke-dashoffset: -52; } }
+@keyframes brain-orbit { to { transform: translateZ(70px) rotateX(68deg) rotateZ(360deg); } }
+@keyframes brain-scan {
+  0%, 100% { top: 3%; opacity: 0; }
+  15%, 85% { opacity: .65; }
+  50% { top: 96%; opacity: .2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .brain-node, .brain-connection, .brain-orbit, .brain-scan { animation: none; }
+  .brain-scene { transition: none; }
+}
+.brain-force-shell {
+  background:
+    radial-gradient(circle at 50% 46%, rgba(34,211,238,.14), transparent 22%),
+    radial-gradient(circle at 75% 24%, rgba(59,130,246,.1), transparent 19%),
+    radial-gradient(circle at 24% 76%, rgba(139,92,246,.08), transparent 20%),
+    linear-gradient(145deg, #f8fbff, #f4f8fc 48%, #fbf9ff);
+  box-shadow: inset 0 0 120px rgba(37,99,235,.055), 0 18px 50px rgba(15,23,42,.06);
+}
+.brain-force-shell canvas { position: relative; z-index: 1; }
+.brain-force-grid {
+  background-image:
+    linear-gradient(rgba(37,99,235,.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(37,99,235,.05) 1px, transparent 1px);
+  background-size: 30px 30px;
+  mask-image: radial-gradient(ellipse at center, black 20%, transparent 78%);
+}

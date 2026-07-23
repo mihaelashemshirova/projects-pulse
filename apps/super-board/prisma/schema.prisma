@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum EntityType {
+  VISION
+  GOAL
+  PRODUCT_AREA
+  IDEA
+  FEATURE
+  TASK
+  DECISION
+  KNOWLEDGE_ITEM
+  ARCHITECTURE_RULE
+  REQUIREMENT
+  CONSTRAINT
+  RISK
+  OPEN_QUESTION
+  MILESTONE
+}
+
+enum TruthStatus {
+  DRAFT
+  AI_SUGGESTED
+  USER_APPROVED
+  SUPERSEDED
+  REJECTED
+  ARCHIVED
+}
+
+enum WorkStatus {
+  IDEAS
+  PLANNED
+  READY
+  IN_PROGRESS
+  REVIEW
+  DONE
+  FUTURE
+  BLOCKED
+}
+
+enum SourceType {
+  USER
+  DISCUSSION
+  AGENT_RUN
+  ENTITY
+  IMPORT
+}
+
+model Project {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  description String
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+  entities    Entity[]
+  discussions Discussion[]
+  prompts     Prompt[]
+  agentRuns   AgentRun[]
+  proposals   BrainProposal[]
+  relations   Relation[]
+}
+
+model Entity {
+  id             String       @id @default(cuid())
+  projectId      String
+  type           EntityType
+  title          String
+  summary        String
+  content        Json?
+  truthStatus    TruthStatus  @default(DRAFT)
+  workStatus     WorkStatus?
+  priority       String?
+  productArea    String?
+  tags           String[]
+  sourceType     SourceType
+  sourceId       String?
+  supersededById String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  project        Project      @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  outgoing       Relation[]   @relation("relation_from")
+  incoming       Relation[]   @relation("relation_to")
+  files          FileReference[]
+  tasks          TaskDetail?
+
+  @@index([projectId, type, truthStatus])
+  @@index([projectId, productArea])
+}
+
+model Relation {
+  id         String   @id @default(cuid())
+  projectId  String
+  fromId     String
+  toId       String
+  kind       String
+  metadata   Json?
+  createdAt  DateTime @default(now())
+  project    Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  from       Entity   @relation("relation_from", fields: [fromId], references: [id], onDelete: Cascade)
+  to         Entity   @relation("relation_to", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@unique([fromId, toId, kind])
+  @@index([projectId, kind])
+}
+
+model TaskDetail {
+  entityId          String @id
+  objective         String
+  acceptanceCriteria Json
+  requiredTests     Json
+  suggestedFiles    Json
+  entity             Entity @relation(fields: [entityId], references: [id], onDelete: Cascade)
+}
+
+model Discussion {
+  id          String   @id @default(cuid())
+  projectId   String
+  entityId    String?
+  title       String
+  status      String   @default("active")
+  messages    Json
+  summary     Json?
+  createdAt   DateTime @default(now())
+  archivedAt  DateTime?
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model BrainProposal {
+  id          String      @id @default(cuid())
+  projectId   String
+  entityType  EntityType
+  title       String
+  summary     String
+  payload     Json
+  sourceType  SourceType
+  sourceId    String?
+  status      TruthStatus @default(AI_SUGGESTED)
+  createdAt   DateTime    @default(now())
+  reviewedAt  DateTime?
+  project     Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, status])
+}
+
+model Prompt {
+  id          String   @id @default(cuid())
+  projectId   String
+  entityId    String?
+  model       String
+  role        String
+  content     String
+  contextHash String
+  createdAt   DateTime @default(now())
+  project     Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model AgentRun {
+  id           String   @id @default(cuid())
+  projectId    String
+  taskId       String?
+  provider     String
+  model        String
+  role         String
+  status       String
+  inputTokens  Int?
+  outputTokens Int?
+  outputSummary String?
+  filesChanged Json?
+  tests        Json?
+  startedAt    DateTime @default(now())
+  finishedAt   DateTime?
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+}
+
+model FileReference {
+  id        String   @id @default(cuid())
+  entityId  String
+  path      String
+  kind      String   @default("file")
+  commitSha String?
+  url       String?
+  createdAt DateTime @default(now())
+  entity    Entity   @relation(fields: [entityId], references: [id], onDelete: Cascade)
+}

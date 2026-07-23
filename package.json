@@ -1,0 +1,14 @@
+{
+  "name": "projects-pulse-workspace",
+  "version": "0.1.0-alpha.1",
+  "private": true,
+  "workspaces": ["apps/*"],
+  "scripts": {
+    "dev:pulse": "npm run dev --workspace=projects-pulse",
+    "dev:board": "npm run dev --workspace=super-board",
+    "build": "npm run build --workspace=projects-pulse && npm run build --workspace=super-board",
+    "lint": "npm run lint --workspace=projects-pulse && npm run lint --workspace=super-board",
+    "test": "npm run test --workspace=projects-pulse && npm run test --workspace=super-board",
+    "typecheck": "npm run typecheck --workspace=super-board"
+  }
+}
