@@ -232,6 +232,7 @@ docs/
   vision.md
   privacy.md
   roadmap.md
+  technical-foundation.md
 ```
 
 ## Status
