@@ -32,6 +32,19 @@ export interface BrainProposal {
   area: string;
   createdAt: string;
   status: "pending" | "approved" | "rejected" | "deferred";
+  sourceEntityId?: string;
+  proposedEntities?: Array<{
+    type: EntityType;
+    title: string;
+    summary: string;
+    area: string;
+    workStatus?: WorkStatus;
+    priority?: Priority;
+    objective?: string;
+    acceptanceCriteria?: string[];
+    tests?: string[];
+    dependencies?: string[];
+  }>;
 }
 
 export interface AgentActivity {

@@ -3,6 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { demoProject } from "@/lib/demo-data";
 import type { BrainProposal, EntityType, ProjectData, ProjectEntity, WorkStatus } from "@/lib/domain";
+import { proposeIdeaPlan, reviewBrainProposal } from "@/lib/workflows/project-lifecycle";
 
 interface ProjectContextValue {
   project: ProjectData;
@@ -70,23 +71,10 @@ export function ProjectProvider({ children }: { children: ReactNode }) {
       setProject((current) => ({ ...current, entities: current.entities.map((item) => item.id === id ? { ...item, workStatus: status, updatedAt: new Date().toISOString() } : item) }));
     },
     convertIdea(id) {
-      setProject((current) => {
-        const source = current.entities.find((item) => item.id === id);
-        if (!source) return current;
-        const feature: ProjectEntity = { ...source, id: `feature-${Date.now()}`, type: "feature", title: source.title, summary: source.summary, truthStatus: "suggested", workStatus: "Planned", source: `Converted from ${source.title}` };
-        const task: ProjectEntity = { id: `task-${Date.now()}`, type: "task", title: `Plan ${source.title}`, summary: `Validate scope, dependencies and delivery plan for ${source.title}.`, area: source.area, truthStatus: "suggested", workStatus: "Ready", priority: source.priority, source: `AI plan for ${source.title}`, updatedAt: new Date().toISOString(), objective: `Create an implementation-ready plan for ${source.title}.`, acceptanceCriteria: ["Scope is explicit", "Dependencies are identified", "Risks and tests are documented"], tests: ["Define during technical planning"], dependencies: [] };
-        return { ...current, entities: [feature, task, ...current.entities.map((item) => item.id === id ? { ...item, workStatus: "Planned" as WorkStatus } : item)], proposals: [{ id: `proposal-${Date.now()}`, type: "feature", title: `Approve feature: ${source.title}`, summary: "AI converted this idea into a feature and initial planning task.", source: source.title, area: source.area, createdAt: new Date().toISOString(), status: "pending" }, ...current.proposals] };
-      });
+      setProject((current) => proposeIdeaPlan(current, id));
     },
     reviewProposal(id, action) {
-      setProject((current) => {
-        const proposal = current.proposals.find((item) => item.id === id);
-        const proposals = current.proposals.map((item) => item.id === id ? { ...item, status: action } : item);
-        if (!proposal || action !== "approved") return { ...current, proposals };
-        const exists = current.entities.some((item) => item.title === proposal.title);
-        const entity: ProjectEntity = { id: `brain-${Date.now()}`, type: proposal.type, title: proposal.title, summary: proposal.summary, area: proposal.area, truthStatus: "approved", source: proposal.source, updatedAt: new Date().toISOString() };
-        return { ...current, proposals, entities: exists ? current.entities : [entity, ...current.entities] };
-      });
+      setProject((current) => reviewBrainProposal(current, id, action));
     },
     addProposals(items) { setProject((current) => ({ ...current, proposals: [...items, ...current.proposals] })); },
     createProject(name, description) { setProject({ id: name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""), name, description, milestone: "Define your first milestone", entities: [], proposals: [], activity: [] }); },

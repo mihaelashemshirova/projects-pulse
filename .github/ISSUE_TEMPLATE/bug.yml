@@ -1,0 +1,56 @@
+name: Bug report
+description: Report a reproducible problem in Projects Pulse or Super Board.
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve Projects Pulse. Never include secrets, private project files, or sensitive paths.
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Product surface
+      options:
+        - Projects Pulse desktop
+        - Super Board
+        - 3D Brain
+        - Super Brain skill
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Open…
+        2. Select…
+        3. Observe…
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Windows 11, Node.js 22, Projects Pulse commit…
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Add sanitized logs or screenshots when useful.
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy check
+      options:
+        - label: I removed secrets, personal data, and private project content.
+          required: true
