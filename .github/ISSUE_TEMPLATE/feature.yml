@@ -1,0 +1,41 @@
+name: Product idea
+description: Propose a capability, workflow, or improvement.
+title: "[Idea]: "
+labels: ["idea", "needs-triage"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem should this solve?
+      description: Start with the human or team problem, not the implementation.
+    validations:
+      required: true
+  - type: dropdown
+    id: audience
+    attributes:
+      label: Primary audience
+      multiple: true
+      options:
+        - Solo builder
+        - Software contributor
+        - Project or product manager
+        - Team administrator
+        - Organization
+        - AI agent or integration
+  - type: textarea
+    id: workflow
+    attributes:
+      label: Desired workflow
+      description: Show how a person, team, and AI would use it.
+    validations:
+      required: true
+  - type: textarea
+    id: principles
+    attributes:
+      label: Product principles
+      description: Note implications for human approval, privacy, permissions, context size, and adaptability.
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Existing alternatives
+      description: How do people handle this today?
